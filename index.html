@@ -82,53 +82,79 @@ button {
 </div>
 
 <script>
+
 const photo = document.getElementById("photo");
 const preview = document.getElementById("preview");
+const answer = document.getElementById("answer");
 
-photo.onchange = function() {
-  const file = this.files[0];
+let latestReply = "";
+
+photo.addEventListener("change", () => {
+  const file = photo.files[0];
+
   if (file) {
     preview.src = URL.createObjectURL(file);
     preview.style.display = "block";
   }
-};
+});
 
 async function generateReply() {
   const file = photo.files[0];
-  const answer = document.getElementById("answer");
 
   if (!file) {
-    answer.innerText = "Fadlan marka hore screenshot soo geli.";
+    answer.textContent = "Please upload a screenshot first.";
     return;
   }
 
-  answer.innerText = "AI ayaa akhrinaya fariinta... ❤️";
+  answer.textContent = "❤️ AI is reading your screenshot...";
+  latestReply = "";
 
   try {
-    const data = new FormData();
-    data.append("screenshot", file);
-    data.append("tone", document.getElementById("tone").value);
-    data.append("language", document.getElementById("language").value);
+    const image = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
 
     const response = await fetch("/api/reply", {
       method: "POST",
-      body: data
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        image: image,
+        tone: document.getElementById("tone").value,
+        language: document.getElementById("language").value
+      })
     });
 
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
+    const data = await response.json();
 
-    answer.innerText = result.reply;
+    if (!response.ok) {
+      throw new Error(data.error || "AI request failed.");
+    }
+
+    latestReply = data.reply;
+    answer.textContent = latestReply;
+
   } catch (error) {
-    answer.innerText = "AI server weli lama xirin. Backend ayaan tallaabada xigta ku dari doonaa.";
+    answer.textContent = "Error: " + error.message;
   }
 }
 
-function copyReply() {
-  navigator.clipboard.writeText(
-    document.getElementById("answer").innerText
-  );
-  alert("Copied! ❤️");
+async function copyReply() {
+  if (!latestReply) {
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(latestReply);
+    alert("❤️ Reply copied!");
+  } catch (error) {
+    alert("Unable to copy. Please select the reply manually.");
+  }
+
 }
 </script>
 </body>

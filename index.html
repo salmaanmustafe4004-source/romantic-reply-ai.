@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Romantic Reply AI</title>
+<style>
+body {
+  background: #130d18;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+.container {
+  max-width: 450px;
+  margin: auto;
+  background: #24172b;
+  padding: 22px;
+  border-radius: 20px;
+}
+h1 { color: #ff65a5; }
+p { color: #ddd; }
+input, select, button {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border-radius: 12px;
+  border: none;
+  box-sizing: border-box;
+}
+button {
+  background: #ff4d91;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+}
+#preview {
+  max-width: 100%;
+  margin-top: 12px;
+  border-radius: 12px;
+  display: none;
+}
+#answer {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  margin-top: 15px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>💗 Romantic Reply AI</h1>
+<p>Upload fariinteeda, hel jawaab romantic ah.</p>
+
+<h3>📸 Upload Screenshot</h3>
+<input type="file" id="photo" accept="image/*">
+<img id="preview">
+
+<h3>Dooro nooca jawaabta</h3>
+<select id="tone">
+<option>Romantic</option>
+<option>Deep Love</option>
+<option>Flirty</option>
+<option>Sweet</option>
+<option>Funny</option>
+</select>
+
+<h3>Dooro luqadda</h3>
+<select id="language">
+<option>Somali</option>
+<option>English</option>
+<option>Somali and English</option>
+</select>
+
+<button onclick="generateReply()">
+❤️ Generate Romantic Reply
+</button>
+
+<div id="answer">Jawaabtaadu halkan ayay ka soo muuqanaysaa.</div>
+<button onclick="copyReply()">📋 Copy Reply</button>
+</div>
+
+<script>
+const photo = document.getElementById("photo");
+const preview = document.getElementById("preview");
+
+photo.onchange = function() {
+  const file = this.files[0];
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+  }
+};
+
+async function generateReply() {
+  const file = photo.files[0];
+  const answer = document.getElementById("answer");
+
+  if (!file) {
+    answer.innerText = "Fadlan marka hore screenshot soo geli.";
+    return;
+  }
+
+  answer.innerText = "AI ayaa akhrinaya fariinta... ❤️";
+
+  try {
+    const data = new FormData();
+    data.append("screenshot", file);
+    data.append("tone", document.getElementById("tone").value);
+    data.append("language", document.getElementById("language").value);
+
+    const response = await fetch("/api/reply", {
+      method: "POST",
+      body: data
+    });
+
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+
+    answer.innerText = result.reply;
+  } catch (error) {
+    answer.innerText = "AI server weli lama xirin. Backend ayaan tallaabada xigta ku dari doonaa.";
+  }
+}
+
+function copyReply() {
+  navigator.clipboard.writeText(
+    document.getElementById("answer").innerText
+  );
+  alert("Copied! ❤️");
+}
+</script>
+</body>
+</html>

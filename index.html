@@ -82,30 +82,39 @@ button {
 </div>
 
 <script>
+
 const photo = document.getElementById("photo");
 const preview = document.getElementById("preview");
+const answer = document.getElementById("answer");
 
-photo.onchange = function() {
-  const file = this.files[0];
+photo.addEventListener("change", function () {
+  const file = photo.files[0];
+
   if (file) {
     preview.src = URL.createObjectURL(file);
     preview.style.display = "block";
   }
-};
+});
 
 async function generateReply() {
   const file = photo.files[0];
-  const answer = document.getElementById("answer");
 
   if (!file) {
-    answer.innerText = "Fadlan marka hore screenshot soo geli.";
+    answer.innerText = "Fadlan marka hore soo geli screenshot.";
     return;
   }
 
-  answer.innerText = "AI ayaa akhrinaya fariinta... ❤️";
+  answer.innerText = "AI ayaa kuu diyaarinaysa jawaab... ❤️";
+
+  const button = document.querySelector(
+    'button[onclick="generateReply()"]'
+  );
+
+  button.disabled = true;
 
   try {
     const data = new FormData();
+
     data.append("screenshot", file);
     data.append("tone", document.getElementById("tone").value);
     data.append("language", document.getElementById("language").value);
@@ -116,20 +125,30 @@ async function generateReply() {
     });
 
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
+
+    if (!response.ok) {
+      throw new Error(result.error || "AI request failed.");
+    }
 
     answer.innerText = result.reply;
+
   } catch (error) {
-    answer.innerText = "AI server weli lama xirin. Backend ayaan tallaabada xigta ku dari doonaa.";
+    answer.innerText = "Cillad ayaa dhacday: " + error.message;
+
+  } finally {
+    button.disabled = false;
   }
 }
 
-function copyReply() {
-  navigator.clipboard.writeText(
-    document.getElementById("answer").innerText
-  );
-  alert("Copied! ❤️");
+async function copyReply() {
+  try {
+    await navigator.clipboard.writeText(answer.innerText);
+    alert("Jawaabta waa la copy gareeyay ❤️");
+  } catch (error) {
+    alert("Copy-gu ma shaqayn. Fadlan gacanta ku copy garee.");
+  }
 }
+  }
 </script>
 </body>
 </html>
